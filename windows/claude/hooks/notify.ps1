@@ -21,11 +21,13 @@ $raw = [Console]::In.ReadToEnd()
 if ([string]::IsNullOrWhiteSpace($raw)) { $raw = '{}' }
 try { $data = $raw | ConvertFrom-Json } catch { $data = [pscustomobject]@{} }
 
-# 디버그 로그 (원본의 /tmp/notify_dbg.log 대응)
-try {
-  $dbg = Join-Path $env:TEMP 'notify_dbg.log'
-  Add-Content -Path $dbg -Value ($raw.TrimEnd() + "`n---") -Encoding utf8
-} catch {}
+# 디버그 로그 (원본의 /tmp/notify_dbg.log 대응). 알림 글이 쌓이니 CC_NOTIFY_DEBUG=1 일 때만 (2026-12-11)
+if ($env:CC_NOTIFY_DEBUG -eq '1') {
+  try {
+    $dbg = Join-Path $env:TEMP 'notify_dbg.log'
+    Add-Content -Path $dbg -Value ($raw.TrimEnd() + "`n---") -Encoding utf8
+  } catch {}
+}
 
 # ---- 억제 대상 판정 ----
 $msg = ''

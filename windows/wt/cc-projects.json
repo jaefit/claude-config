@@ -211,6 +211,20 @@
         "background": "#1C1518",
         "foreground": "#9399B2"
       }
+    },
+    {
+      "guid": "{3f89ac9b-f8de-4c3c-806a-a0120ec00937}",
+      "name": "cc cds",
+      "commandline": "pwsh.exe -NoLogo -NoExit -Command \"$env:CC_TAB='cds'; try { claude } finally { Remove-Item Env:CC_TAB -ErrorAction Ignore }\"",
+      "startingDirectory": "C:\\Users\\infomax\\Desktop\\task\\cds",
+      "tabTitle": "cds",
+      "suppressApplicationTitle": true,
+      "colorScheme": "cc Catppuccin Mocha",
+      "tabColor": "#EBA0AC",
+      "unfocusedAppearance": {
+        "background": "#161721",
+        "foreground": "#9399B2"
+      }
     }
   ]
 }

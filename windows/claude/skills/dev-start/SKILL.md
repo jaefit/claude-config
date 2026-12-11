@@ -63,7 +63,7 @@ cp -R "$OLD/memory" "$DIR"     # 원본은 남긴다. mv 하지 않는다
 
 ## 1. 모드 판별
 
-- cwd 가 `C:\Users\infomax\Desktop` 루트 → **허브 모드** (§1b). FIRST-RUN 으로 가지 않는다
+- cwd 가 홈의 `Desktop` 루트(이 PC는 `C:\Users\infomax\Desktop`)이고 `~/.claude/desk/map.md` 가 있으면 → **허브 모드** (§1b). FIRST-RUN 으로 가지 않는다
 - `$DIR/devlog.md` 존재 + 내용 있음 → **CATCH-UP 모드** (§3)
 - 없음 / 비어있음 → **FIRST-RUN 모드** (§2)
 

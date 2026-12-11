@@ -1,0 +1,6 @@
+{
+  "name": "session-band",
+  "version": "0.1.0",
+  "description": "프롬프트 위 한 줄에 다른 Claude 세션 상태(세션 보드 board-state.json)를 보여 준다",
+  "types": "./types/index.d.ts"
+}

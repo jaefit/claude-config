@@ -2,6 +2,16 @@
 
 윈도우 11 PC에서 쓰는 Claude Code 설정을 그대로 떠 온 것이다(2026-11-12, Claude Code 2.1.322). 저장소 루트는 맥 판이고 `install.sh`는 이 폴더를 건드리지 않는다.
 
+## 동료가 이 방식을 따라 하기
+
+자기 윈도우 PC의 Claude Code 첫 세션에 이 한 줄:
+
+```
+https://github.com/jaefit/claude-config 를 받아서 windows/setup-agent.md 의 K 부분대로 해줘.
+```
+
+개인 파일은 빈 틀로, 도구 지식은 업무 내용을 뺀 사본으로 들어간다. 무엇이 들고 무엇을 정하는지는 `starter/README.md`.
+
 ## 맥을 이 세팅으로 맞추기
 
 맥의 Claude Code 세션에 이 한 줄:
@@ -26,9 +36,10 @@ https://github.com/jaefit/claude-config 를 받아서 windows/setup-agent.md 의
 
 ```
 setup.md          사람용 정리
-setup-agent.md    에이전트용 런북 (A 올리기, B 새 윈도우 PC, M 맥 갱신)
-export.sh         이 폴더를 다시 만드는 스크립트. 올릴 파일 목록이 여기 있다
-claude/           ~/.claude 에 넣을 것: CLAUDE.md, settings, statusline, 훅 2, 스킬 5
+setup-agent.md    에이전트용 런북 (A 올리기, B 새 윈도우 PC, K 동료 PC, M 맥 갱신)
+export.sh         claude/ pwsh/ wt/ 를 다시 만드는 스크립트. 올릴 파일 목록이 여기 있다
+claude/           ~/.claude 에 넣을 것: CLAUDE.md, settings, statusline, 훅 2, 스킬 5, 세션 보드(tools/), session-band 모드(mods/)
+starter/          동료용: 빈 틀(user·rules·map·handoff·paths), 골라 쓰는 규칙 모음, 업무 내용을 뺀 도구 지식, 엑셀 서식 모듈. 손으로 만든다(export.sh 밖)
 pwsh/             PowerShell 프로필 (claude 래퍼, cc 블록)
 wt/               Windows Terminal Fragments (탭 색, 스킴)
 ```
@@ -37,7 +48,7 @@ wt/               Windows Terminal Fragments (탭 색, 스킴)
 
 ## 담지 않은 것
 
-`~/.claude/desk/`의 업무 파일, 폴더별 메모리, 대화 기록, 계정 쪽 값(`remote`, `model` 키)은 PC에만 둔다. 프로필과 Fragments에 든 폴더 이름과 경로는 원래 PC 것이니 새 PC에 맞게 고친다(런북 B7, B8).
+`~/.claude/desk/`의 업무 파일(`starter/desk/`의 정리한 사본 말고), 폴더별 메모리, 대화 기록, 계정 쪽 값(`remote`, `model` 키)은 PC에만 둔다. 프로필과 Fragments에 든 폴더 이름과 경로는 원래 PC 것이니 새 PC에 맞게 고친다(런북 B7, B8).
 
 ## 갱신
 

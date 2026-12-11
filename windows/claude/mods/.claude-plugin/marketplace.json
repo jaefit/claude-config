@@ -1,0 +1,7 @@
+{
+  "name": "desk-mods",
+  "owner": { "name": "infomax" },
+  "plugins": [
+    { "name": "session-band", "source": "./session-band", "description": "프롬프트 위 한 줄에 다른 세션 상태 (세션 보드가 쓰는 요약을 읽는다)" }
+  ]
+}

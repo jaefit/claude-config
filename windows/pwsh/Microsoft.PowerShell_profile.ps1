@@ -24,7 +24,7 @@ function claude {
 # >>> cc: Windows Terminal 에서 Claude 탭/분할창 열기 (2026-10-26 추가) >>>
 # cc  <폴더> [이름] [색]       현재 창에 새 탭
 # ccs <폴더> [이름] [색] [-H]  지금 pane 옆에 분할 (-H 면 아래로)
-# ccl [monitor|repo|hub|project|news|mail] 프리셋 배치. 인자 없으면 전부 탭으로
+# ccl [프리셋] 프리셋 배치($CcLayouts). 인자 없으면 전부 탭으로
 # ccl [프리셋] resume          위와 같고, 모든 pane 이 /dev-start 로 시작 (claude ds). 'ccl resume 프리셋' 순서도 됨
 # <폴더>: 경로, 또는 zoxide 검색어 (ccs vault, cc repo)
 # 색: red orange yellow green teal blue purple pink gray (Catppuccin Mocha 값), 또는 #RRGGBB
@@ -40,16 +40,15 @@ $CcColors = @{
 # cc/ccs 는 공통 프로필 'cc' (Mocha 스킴, 비활성 pane 흐림) 로 연다.
 # 프리셋 항목은 WT Fragments 프로필 'cc <이름>' 과 맞춰야 한다
 # (%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\claude-cc\cc-projects.json).
-# 첫 항목은 왼쪽, 둘째는 오른쪽, 셋째부터는 오른쪽을 위아래로 쪼갠다.
-# 2026-11-02 구조 설계(~/.claude/desk/structure-design.md 2.5)대로 project→lab, mail→work. data(market_feed+signals)는 2026-11-02 밤 market_feed 를 만들며 넣었다.
+# 칸은 모두 세로로 나눠 왼쪽부터 같은 폭으로 놓는다. 묶음을 바꾼 경위는 허브 devlog 에 있다.
 $CcLayouts = [ordered]@{
-    monitor = @('bondswap_monitor', 'fwdcd_monitor')
-    repo    = @('repo_fund')
+    monitor = @('bondswap_monitor', 'fwdcd_monitor', 'repo_fund')  # 세로 3칸, 왼쪽부터 bondswap | fwdcd | repo_fund (2026-12-07, 전에는 오른쪽 위·아래)
+    repo    = @('repo_fund')        # 단독으로 열 때. 인자 없는 ccl 에서는 monitor 가 이미 열어 건너뛴다
     hub     = @('Desktop', 'Vault')
-    lab     = @('project', 'study')
-    data    = @('market_feed', 'signals')
-    news    = @('ficc_news_alarm')
-    work    = @('업무', 'mailbackup')
+    data    = @('market_feed', 'ficc_news_alarm')  # 조간이 market.db·cds.db 를 읽어 같이 본다
+    feed    = @('market_feed')      # 단독으로 열 때 (2026-11-20). 전부 열기에서는 건너뛴다
+    news    = @('ficc_news_alarm')  # 단독으로 열 때. 전부 열기에서는 건너뛴다
+    work    = @('업무', 'cds')
 }
 
 # zoxide 는 UTF-8 로 출력하는데 콘솔 기본 코드페이지(949)로 읽으면 한글 경로가 깨진다.
@@ -122,15 +121,22 @@ function ccl {
     # 탭 제목은 포커스된 pane 것을 따라가므로 pane 이 여럿인 탭은 모든 pane 에 같은 합친 제목을 준다.
     $pane = { param($p, $t) @('-p', "cc $p") + $(if ($t) { @('--title', $t) } else { @() }) + $(if ($Mode) { Get-CcShell $p 'claude ds' } else { @() }) }
     $a = @('-w', '0')
+    $seen = @{}
     foreach ($l in $names) {
         $panes = $CcLayouts[$l]
         if (-not $panes) { throw "모르는 프리셋: $l (있는 것: $($CcLayouts.Keys -join ', '))" }
+        # 전부 열기에서 앞 프리셋이 이미 연 폴더뿐인 프리셋(feed)은 건너뛴다
+        if (-not $Layout -and -not ($panes | Where-Object { -not $seen[$_] })) { continue }
+        $panes | ForEach-Object { $seen[$_] = $true }
         if ($a.Count -gt 2) { $a += ';' }
         # 합친 제목은 탭 폭에 들어가게 '_' 앞부분만 쓴다 (bondswap_monitor -> bondswap)
         $title = if ($panes.Count -gt 1) { ($panes | ForEach-Object { ($_ -split '_')[0] }) -join ' | ' }
         $a += @('nt') + (& $pane $panes[0] $title)
-        for ($i = 1; $i -lt $panes.Count; $i++) {
-            $a += @(';', 'sp', $(if ($i -eq 1) { '-V' } else { '-H' })) + (& $pane $panes[$i] $title)
+        # 칸은 모두 세로로 나눠 왼쪽부터 같은 폭으로 놓는다(2026-12-07). 새 칸이 남은 폭의 (n-i)/(n-i+1)을 가져간다
+        # WT 1.25 는 sp 뒤에도 포커스가 원래 칸에 남아 다음 sp 가 첫 칸을 또 쪼갠다(1/6·1/6·2/3). mf right 로 새 칸에 옮긴다
+        $n = $panes.Count
+        for ($i = 1; $i -lt $n; $i++) {
+            $a += @(';', 'sp', '-V', '-s', "$([math]::Round(($n - $i) / ($n - $i + 1), 4))") + (& $pane $panes[$i] $title) + @(';', 'mf', 'right')
         }
     }
     wt.exe @a
@@ -176,6 +182,18 @@ Register-ArgumentCompleter -CommandName cc, ccs -ParameterName Path -ScriptBlock
     }
 }
 # <<< cc <<<
+
+# >>> ccb: 세션 보드 (2026-11-21 추가. 원복은 이 블록과 ~/.claude/tools/board*.* 삭제. 사양 ~/.claude/desk/session-board-design.md) >>>
+# ccb   지금 창 새 탭에 세션 보드. 숫자 키(1~9)나 카드 클릭으로 그 세션 탭으로 간다, q 로 끝
+#       (탭은 제목으로 찾는다. 글자를 긁어 복사하려면 Shift+드래그)
+function ccb {
+    # 이미 떠 있으면 그 탭으로 간다. 죽은 보드 탭이 남아 있으면 그리로 가니 그 탭을 닫고 다시 친다
+    $t = 'tabs' | pwsh -NoProfile -NoLogo -File "$env:USERPROFILE\.claude\tools\board-focus.ps1" | ConvertFrom-Json |
+        Where-Object { $_.title -eq '세션 보드' -and $_.board } | Select-Object -First 1
+    if ($t) { wt.exe -w 0 focus-tab -t $t.idx; return }
+    wt.exe -w 0 nt --title '세션 보드' --suppressApplicationTitle node "$env:USERPROFILE\.claude\tools\board.js" --watch
+}
+# <<< ccb <<<
 
 # >>> CompletionPredictor: Tab 완성 후보를 입력 중 추천 목록에도 띄움 (2026-10-26 추가. 원복은 이 블록 삭제 + Uninstall-PSResource CompletionPredictor) >>>
 # 바로 Import 하면 'pwsh -Command ...' 처럼 잠깐 도는 프로세스가 끝나지 않고 멈춘다.

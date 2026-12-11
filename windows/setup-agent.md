@@ -2,14 +2,14 @@
 
 Written 2026-11-12 by the hub session on the source PC (Windows 11, user `infomax`, home `C:\Users\infomax`, Claude Code 2.1.322).
 
-Reader: a Claude Code session asked to **publish** this PC's Claude Code setup (part A, source PC), to **apply** it on another Windows PC (part B, target PC), to **update a Mac** to it (part M), or to refresh the **private mirror** of `~/.claude` (part C, source PC).
+Reader: a Claude Code session asked to **publish** this PC's Claude Code setup (part A, source PC), to **apply** it on another Windows PC (part B, target PC), to set up a **colleague** with the same way of working (part K, the colleague's PC), to **update a Mac** to it (part M), or to refresh the **private mirror** of `~/.claude` (part C, source PC).
 
 Two repositories. The bundle is the `windows/` folder of `github.com/jaefit/claude-config` (public): settings only. The mirror is `github.com/jaefit/claude-home` (private, 2026-11-13): a snapshot of everything `~/.claude/.gitignore` lets through, which is desk files, per-folder memory, every skill, hooks and settings. This file carries order, gates and gotchas. Values live in the bundle files themselves. Inventory, versions and the reason behind each item live in `setup.md` beside this file (Korean, written for the human); read the section a step names.
 
 ## Ground rules
 
 - A step is done when its **Check** passes. Paste the check output into your final report.
-- `claude-config` is public. `windows/export.sh` is the list of what goes into it. Work content stays out of it: desk topic files, memory, key values, tokens, account ids, counterparty and fund names, internal reports. Those go to the private mirror only.
+- `claude-config` is public. `windows/export.sh` is the list of what goes into it. Work content stays out of it: desk topic files, memory, key values, tokens, account ids, counterparty and fund names, internal reports. Those go to the private mirror only. The one exception is `windows/starter/` (2026-12-11, the user's choice): hand-cleaned copies of the tool desk files and templates, rebuilt by hand, never by `export.sh`.
 - `~/.claude` itself stays without a git remote. The mirror receives a file snapshot (part C), never the local history.
 - Neither repository receives transcripts (`*.jsonl`) or `.credentials.json`.
 - Before any push, confirm the destination's visibility with `gh repo view <owner/name> --json visibility`. The mirror must print `PRIVATE`.
@@ -92,7 +92,7 @@ Hooks load only in a new session, so test them now by feeding stdin. Write each 
 
 ### B6. Plugins
 
-`settings.json` now carries `enabledPlugins` (11) and `extraKnownMarketplaces` (4). Whether that alone installs them is untested. Compare `claude plugin list` against `enabledPlugins`; add missing marketplaces with `claude plugin marketplace add` and missing plugins with `claude plugin install`, reading each subcommand's `--help` for the exact form on the installed version.
+`settings.json` now carries `enabledPlugins` (12) and `extraKnownMarketplaces` (5, one of them the local directory `desk-mods`). Whether that alone installs them is untested. Compare `claude plugin list` against `enabledPlugins`; add missing marketplaces with `claude plugin marketplace add` and missing plugins with `claude plugin install`, reading each subcommand's `--help` for the exact form on the installed version.
 
 Expected gaps to report rather than fix: `cc-plugin-you-should-know@builtin` never appears in the installed list, and the source of marketplace `anthropic-plugin-directory` (`context7`, `skill-creator`) is unconfirmed.
 
@@ -102,7 +102,7 @@ Expected gaps to report rather than fix: `cc-plugin-you-should-know@builtin` nev
 
 Place `BUNDLE/pwsh/Microsoft.PowerShell_profile.ps1` at `$PROFILE`; where the target has a profile, append the bundle's blocks to it.
 
-- Edit `$CcLayouts` to the target's folders. Each entry must equal a Fragments profile name minus the `cc ` prefix (B8). The usage comment near line 27 lists retired preset names; `$CcLayouts` is the truth.
+- Edit `$CcLayouts` to the target's folders. Each entry must equal a Fragments profile name minus the `cc ` prefix (B8). `$CcLayouts` is the truth for preset names. A preset made only of folders an earlier preset already opens (`feed`) is skipped by a bare `ccl`.
 - Keep `CompletionPredictor` inside its `PowerShell.OnIdle` block. A direct `Import-Module` there makes every non-interactive `pwsh` hang after finishing.
 - The `claude` wrapper calls `$env:USERPROFILE\.local\bin\claude.exe`; confirm that path on the target.
 - A shell opened before the edit keeps the old `$CcLayouts`: use a new tab or `. $PROFILE`.
@@ -121,6 +121,85 @@ Place `BUNDLE/pwsh/Microsoft.PowerShell_profile.ps1` at `$PROFILE`; where the ta
 ### B9. Report
 
 One table: step, check, result. Then list what remains with the user: connector logins on claude.ai, anything in "Outside this runbook" they want, and each unverified item you hit.
+
+## K. Colleague starter (the colleague's Windows PC)
+
+The colleague is a different person on another PC of the same company. They get the tools, skills, hooks, status line, session board and folder rules of this setup, with templates in place of the source user's personal files. `BUNDLE` is `windows/` in a clone of the repository; `STARTER` is `BUNDLE/starter`. The human guide for the colleague is `STARTER/README.md` (Korean); point them to it at the end. Ground rules apply, except that the colleague, not the source user, gives every go-ahead.
+
+### K0. Facts and the colleague's answers
+
+State `HOME`, the Windows user name, and whether `~/.claude` already holds a `CLAUDE.md`, `settings.json`, `skills/` or `desk/` (keep and merge those, never overwrite). State `[Environment]::GetFolderPath('Desktop')`: the session hook, the hub mode of `/dev-start` and the toast label all key off `%USERPROFILE%\Desktop`. When OneDrive has moved the desktop elsewhere, recommend keeping projects under `%USERPROFILE%\Desktop` anyway (create it) and say what breaks otherwise. Then ask the colleague, in one message:
+
+1. Their project folders: path and one-line role each. Recommend the layout this setup assumes: every project directly under `~/Desktop` or `~/Desktop/task`, one Claude session per folder, the Desktop root as hub. Offer to create empty folders they name.
+2. One line about themselves for `desk/user.md`: name, team, work area, examples they like (e.g. rates or FX derivatives).
+3. Which data tools they use: Infomax Excel add-in, LSEG Workspace, Excel 2016 automation. Desk files for tools they lack are left out.
+4. Whether they want the two style plugins: `caveman` (terse replies) and `ponytail` (smallest-change coding). Default: install both, disabled.
+
+Decide everything else and note it as your judgment. Lines in the copied skills, hooks and desk files that name `structure-design.md`, `session-board-design.md` or `desk/research/` point at the source PC; leave them.
+
+**Check K0:** the four answers are written down in your report.
+
+### K1. Tools and auth
+
+Run B1 for tools missing on this PC (skip installed ones; versions may differ). `gh` and B2 are needed only if the colleague will push to GitHub; otherwise skip B2.
+
+**Check K1:** as Check B1, leaving out `gh` when B2 was skipped.
+
+### K2. `~/.claude`
+
+Copy into `~/.claude/`, backing up anything replaced (Ground rules):
+
+- `BUNDLE/claude/` except `CLAUDE.md` and `settings.json`: hooks, skills, `statusline-command.sh`, `settings.local.json`, `tools/` (session board), `mods/` (session band).
+- From the repository root: `agents/`, `skills/proofread/`, `skills/review-paper/`.
+- `STARTER/claude/CLAUDE.md` as `~/.claude/CLAUDE.md`. Where one exists, append its three `@` lines.
+- `STARTER/desk/` into `~/.claude/desk/`. Drop the tool files the colleague does not use (K0 answer 3): `infomax.md`, `lseg-data.md`, and for no Excel work `workbook-*.md`.
+- `STARTER/tools/xl/` into `~/.claude/tools/xl/` when they build Excel files.
+
+Settings: build `~/.claude/settings.json` from the bundle with the source user's personal choices removed, then merge with any existing file (existing keys the bundle lacks stay):
+
+```sh
+BUNDLE=<clone>/windows
+jq --arg mods "$(cygpath -w "$HOME/.claude/mods")" '
+  .permissions.defaultMode = "default"
+  | del(.skipDangerousModePermissionPrompt, .skipAutoPermissionPrompt, .remoteControlAtStartup, .modelPicker)
+  | .extraKnownMarketplaces["desk-mods"].source.path = $mods' "$BUNDLE/claude/settings.json" > ~/.claude/settings.new.json
+```
+
+Merge `settings.new.json` into the existing `settings.json` as in M3 (new file wins, existing keys it lacks stay, plugin maps are unions), or rename it to `settings.json` when there was none.
+
+Tell the colleague two things: the source user runs `bypassPermissions` (no permission prompts), and switching is their choice through `/permissions`; and three keys spend more tokens than the defaults (`effortLevel` `xhigh`, `autoCompactWindow`, env `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`). Keep them unless the colleague says otherwise.
+
+**Check K2:** `jq -e . ~/.claude/settings.json` succeeds and `.permissions.defaultMode` prints `"default"`; every `@` path in `~/.claude/CLAUDE.md` and in `~/.claude/desk/rules.md` exists; both hook commands in `settings.json` point at existing files; `.extraKnownMarketplaces["desk-mods"].source.path` exists on disk.
+
+### K3. Fill the templates
+
+Replace every `<...>` placeholder in `~/.claude/desk/user.md` and `map.md` from the K0 answers, and the date in `paths.md` (its other `<...>` are notation). `map.md` gets one row per project folder; leave its "내보내는 것" table with the example row removed when no folder feeds another yet. In `paths.md`, keep rows only for desk files that exist. For each project folder without a `CLAUDE.md`, offer the example in `paths.md` filled for that folder, loading only the desk files it needs.
+
+Keep the global load within 12 KB: the sum of `~/.claude/CLAUDE.md`, `skills/dewrite/always-on.md`, `desk/user.md`, `desk/rules.md` and `desk/map.md`.
+
+**Check K3:** `grep -rn '<[^>]*>' ~/.claude/desk/user.md ~/.claude/desk/map.md` finds no placeholder left (HTML-free files, so any hit is one); the global-load sum printed in bytes is under 12288.
+
+### K4. Hooks, status line, plugins
+
+Run B5 with this PC's paths in the samples. Then B6; also add the local marketplace and its plugin: `claude plugin marketplace add "<path from K2>"` and `claude plugin install session-band@desk-mods`. For `caveman` and `ponytail`, follow K0 answer 4: off means their `enabledPlugins` value is `false`.
+
+**Check K4:** as Checks B5 and B6; `session-band@desk-mods` appears in `claude plugin list`.
+
+### K5. Terminal: `cc`, `ccl`, `ccb`
+
+Run B7 and B8 with these changes:
+
+- `$CcLayouts`: rebuild from the K0 folders. Group two or three folders that are worked on together into one preset; give a single-folder preset to a folder that also sits in a group only when it is opened alone often. Delete the source user's comment lines above `$CcLayouts` that name their folders and dates.
+- Fragments: one `cc <folder>` profile per K0 folder with its `startingDirectory`, plus the shared `cc` profile. Colours follow `setup.md` §4 (Catppuccin Mocha accents, a hue-rotated background tint; yellow and orange keep the plain background).
+- The `hub` preset opens the Desktop root: add a `cc Desktop` profile for it even though the root is not in the K0 list.
+- `cc <folder>` looks a bare name up in zoxide, which is empty on a new PC: run `zoxide add <path>` for every K0 folder and the Desktop root.
+- `ccb` opens the session board in a new tab. It reads `~/.claude` only.
+
+**Check K5:** as Checks B7 and B8; `Get-Command ccb` resolves; `node ~/.claude/tools/board.js --once --cols 120 --rows 30` prints a board without an error line; `node --test` in `~/.claude/tools` passes.
+
+### K6. Report
+
+One table: step, check, result. Then, in Korean, a short first-day guide for the colleague taken from `STARTER/README.md` (daily flow, the commands, where rules live), and what stays with them: claude.ai login and connectors, any check that failed.
 
 ## M. Update a Mac to this setup (run on the Mac)
 

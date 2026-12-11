@@ -19,6 +19,23 @@ five=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
 # version; normalize both to epoch via jq (fromdate), empty on parse failure.
 five_reset=$(echo "$input" | jq -r '(.rate_limits.five_hour.resets_at // empty) | if type == "number" then floor else (try fromdate catch empty) end')
 week=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
+
+# 세션 보드(~/.claude/tools/board.js)가 맨 윗줄 주간 한도로 이 파일을 읽는다(2026-11-30).
+# 세션마다 이 스크립트가 돌아서, 늦게 다시 그려진 세션이 옛 값으로 덮지 않게 창마다
+# 리셋 시각이 늦은 쪽을, 같으면 사용률이 큰 쪽을 남긴다. 값이 그대로면 쓰지 않는다.
+rl_file="$HOME/.claude/cache/rate-limits.json"
+if [ -n "$five$week" ]; then
+  rl_old=$(jq -c '.' "$rl_file" 2>/dev/null)
+  [ -n "$rl_old" ] || rl_old=null
+  rl_new=$(echo "$input" | jq -c --argjson o "$rl_old" '
+    def pick(a; b): if b == null then a elif a == null then b
+      elif (a.resets_at > b.resets_at) or (a.resets_at == b.resets_at and a.used_percentage >= b.used_percentage) then a else b end;
+    .rate_limits as $n | {five_hour: pick($n.five_hour; $o.five_hour), seven_day: pick($n.seven_day; $o.seven_day)}' 2>/dev/null)
+  if [ -n "$rl_new" ] && [ "$rl_new" != "$rl_old" ]; then
+    mkdir -p "${rl_file%/*}"
+    { printf '%s\n' "$rl_new" > "$rl_file.$$" && mv -f "$rl_file.$$" "$rl_file"; } 2>/dev/null || rm -f "$rl_file.$$"
+  fi
+fi
 now_date=$(LC_ALL=C date '+%m%d(%a)' | tr '[:lower:]' '[:upper:]')
 now_time=$(date +%H:%M)
 

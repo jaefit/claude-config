@@ -168,22 +168,25 @@ cc 블록의 명령:
 
 | 프리셋 | pane |
 |---|---|
-| `monitor` | bondswap_monitor, fwdcd_monitor |
-| `repo` | repo_fund |
+| `monitor` | bondswap_monitor, fwdcd_monitor, repo_fund |
+| `repo` | repo_fund (단독으로 열 때) |
 | `hub` | Desktop, Vault |
-| `lab` | project, study |
-| `data` | market_feed, signals |
-| `news` | ficc_news_alarm |
-| `work` | 업무, mailbackup |
+| `data` | market_feed, ficc_news_alarm |
+| `feed` | market_feed (단독으로 열 때) |
+| `news` | ficc_news_alarm (단독으로 열 때) |
+| `work` | 업무, cds |
 
-첫 항목이 왼쪽, 둘째가 오른쪽, 셋째부터는 오른쪽을 위아래로 쪼갠다. pane이 여럿인 탭은 `bondswap | fwdcd`처럼 합친 제목을 준다.
+인자 없는 `ccl`은 앞 프리셋이 이미 연 폴더뿐인 프리셋(`repo`, `feed`, `news`)을 건너뛰어 4탭 9칸을 연다. 2026-12-01에 study, mailbackup, signals, project를 프리셋에서 뺐다(`lab` 없어짐). 넷은 `cc <폴더>`로 연다.
+
+칸은 모두 세로로 나눠 왼쪽부터 같은 폭으로 놓는다(2026-12-07). pane이 여럿인 탭은 `bondswap | fwdcd`처럼 합친 제목을 준다.
 
 알아 둘 것:
 
 - 프리셋 이름은 WT Fragments 프로필 `cc <이름>`과 맞아야 한다. 묶음을 바꾸면 `$CcLayouts`와 Fragments를 같이 고친다.
 - 프로필을 고친 뒤 이미 열린 셸은 옛 `$CcLayouts`를 쥐고 있다. `. $PROFILE` 하거나 새 탭에서 친다.
-- 프로필 27행 사용법 주석의 프리셋 이름(`project`, `mail`)은 옛것이다. 맞는 목록은 위 표다.
+- `cc`·`ccs`에 폴더 이름만 주면 zoxide 기록에서 찾는다. 터미널에서 들어간 적 없는 폴더는 기록에 없어 "폴더를 못 찾음"이 난다. `zoxide add <경로>`로 넣거나 경로를 준다(2026-11-17 `market_feed`, `mailbackup`, `업무`, `study`, `project`를 넣음).
 - zoxide 출력은 UTF-8로 읽는다. 콘솔 코드페이지 949로 읽으면 한글 경로가 깨진다.
+- 세션 보드(2026-11-21): `ccb`는 새 탭에 보드를 띄운다(node `~/.claude/tools/board.js --watch`, 10초마다 `~/.claude`를 읽기만 한다). 열린 세션마다 카드 한 장: 상태, 내가 친 것 3개, Claude 마지막 말, devlog 날짜와 할 일·기한. 카드 순서는 터미널 탭 순서다. 숫자 키 1~9나 카드 클릭으로 그 세션 탭(칸까지)으로 가고 `q`로 끝낸다. 다시 `ccb`를 치면 떠 있는 보드 탭으로 간다. 탭은 제목으로 찾아서(`tools/board-focus.ps1`, UI Automation) `cc`·`ccl`로 연 탭만 된다. 훅, `settings.json`, 포트를 쓰지 않는다. `BOARD_HIDE=폴더,폴더`로 카드를 뺀다. 사양 `session-board-design.md`, 시험 `cd ~/.claude/tools; node --test`.
 
 ## 4. Windows Terminal [윈도우]
 

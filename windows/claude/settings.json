@@ -51,7 +51,8 @@
     "cc-plugin-you-should-know@builtin": true,
     "context7@anthropic-plugin-directory": true,
     "skill-creator@anthropic-plugin-directory": true,
-    "ponytail@ponytail": true
+    "ponytail@ponytail": true,
+    "session-band@desk-mods": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -77,6 +78,12 @@
         "source": "github",
         "repo": "DietrichGebert/ponytail"
       }
+    },
+    "desk-mods": {
+      "source": {
+        "source": "directory",
+        "path": "C:\\Users\\infomax\\.claude\\mods"
+      }
     }
   },
   "effortLevel": "xhigh",
@@ -85,13 +92,14 @@
       "effortLevel": "high"
     },
     "claude-opus-5-5": {
-      "effortLevel": "xhigh"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": 600000
     },
     "claude-fable-5-2": {
       "effortLevel": "high"
     }
   },
-  "advisorModel": "claude-fable-5-2",
+  "autoCompactWindow": 600000,
   "autoUpdatesChannel": "latest",
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
