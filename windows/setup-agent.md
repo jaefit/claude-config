@@ -203,11 +203,11 @@ One table: step, check, result. Then, in Korean, a short first-day guide for the
 
 ## M. Update a Mac to this setup (run on the Mac)
 
-The Mac already runs the repository root (`install.sh`, `SETUP.md`). On a Mac without it, run the root `SETUP.md` first. This part brings over what changed on the Windows PC since: three new skills, newer `dev-start` and `dev-end`, the session hook, the status line, the dewrite rules and the settings keys. The bundle's hook, status line and both skills carry both-platform code, written on Windows and untested on a Mac until you run the checks below.
+The Mac already runs the repository root (`install.sh`, `SETUP.md`). On a Mac without it, run the root `SETUP.md` first. This part brings over what changed on the Windows PC since: four new skills, newer `dev-start` and `dev-end`, the session hook, the status line, the dewrite rules and the settings keys. The bundle's hook, status line and both skills carry both-platform code, written on Windows and untested on a Mac until you run the checks below.
 
 M0. Find the clone: `readlink ~/.claude/settings.json` points into it when `install.sh` ran in link mode (`MODE=link`); otherwise ask the user where it is (`MODE=copy`). In link mode the Mac's own setting changes sit in the clone as uncommitted edits: read `git status` and `git diff`, commit them, then `git pull`. `BUNDLE` is `<clone>/windows`.
 
-M1. Place these from `BUNDLE/claude/` into `~/.claude/` at the same relative path, backing up what you replace (Ground rules): `skills/dev-start`, `skills/dev-end`, `skills/dewrite`, `skills/socratic-tutor`, `skills/writing-for-agents`, `hooks/dev-start-hint.js`, `statusline-command.sh`. Link mode: `ln -sfn "$BUNDLE/claude/<path>" ~/.claude/<path>`. Copy mode: `cp -R`.
+M1. Place these from `BUNDLE/claude/` into `~/.claude/` at the same relative path, backing up what you replace (Ground rules): `skills/dev-start`, `skills/dev-end`, `skills/dewrite`, `skills/frontend-design`, `skills/socratic-tutor`, `skills/writing-for-agents`, `hooks/dev-start-hint.js`, `statusline-command.sh`. Link mode: `ln -sfn "$BUNDLE/claude/<path>" ~/.claude/<path>`. Copy mode: `cp -R`.
 
 - Keep the Mac's `hooks/notify.sh`, `hooks/notify.py`, `skills/proofread`, `skills/review-paper` and `agents/`. `notify.ps1`, part B7 and part B8 are Windows only.
 - The skills name `~/.claude/desk/` files and a hub mode keyed to the Windows path `C:\Users\infomax\Desktop`. Without a `desk/` folder those branches stay idle, and the hook skips its folder hints (it checks for `desk/map.md`).
@@ -224,7 +224,7 @@ Read the diff against the old file, then replace it. Plugins follow part B6.
 
 M4. Test as in B5 with Mac paths in the samples (`"cwd":"/Users/<name>/<project>"`), skipping the Windows notification line. Where a check fails, restore that one file from its backup and report the failure text.
 
-**Check M:** `jq -e . ~/.claude/settings.json` succeeds and `.hooks.Notification` still names `notify.sh`; the status line prints two lines with `(↻HH:MM)` on the second; the session hook exits 0 and prints `sessionTitle` built from the sample `cwd`; `node ~/.claude/skills/dewrite/scripts/gate.js ~/.claude/CLAUDE.md ~/.claude/CLAUDE.md` prints `change rate: 0.0%`; every `@` path in `~/.claude/CLAUDE.md` exists; a new session lists `dewrite`, `socratic-tutor` and `writing-for-agents`.
+**Check M:** `jq -e . ~/.claude/settings.json` succeeds and `.hooks.Notification` still names `notify.sh`; the status line prints two lines with `(↻HH:MM)` on the second; the session hook exits 0 and prints `sessionTitle` built from the sample `cwd`; `node ~/.claude/skills/dewrite/scripts/gate.js ~/.claude/CLAUDE.md ~/.claude/CLAUDE.md` prints `change rate: 0.0%`; every `@` path in `~/.claude/CLAUDE.md` exists; a new session lists `dewrite`, `frontend-design`, `socratic-tutor` and `writing-for-agents`.
 
 M5. Report as in B9. In link mode the root `settings.json` now differs in the clone: commit it, and push on the user's word.
 

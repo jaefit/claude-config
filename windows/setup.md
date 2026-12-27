@@ -42,7 +42,7 @@ git 설정:
 
 `~/.claude` 자체는 로컬 git이고 원격을 붙이지 않는다. 공개 저장소에는 `windows/export.sh`가 고른 것만 복사해 올린다. `~/.claude` 전체(desk, 폴더 메모리, 스킬 전부)는 비공개 저장소 `github.com/jaefit/claude-home`에 파일 스냅샷으로 올린다(2026-11-13 사용자 결정, 절차는 런북 C). 대화 기록과 자격 증명은 어느 쪽에도 올리지 않는다.
 
-- 올리는 것: `CLAUDE.md`(dewrite 줄만), `settings.json`(`remote`, `model` 키 뺌), `settings.local.json`, `statusline-command.sh`, `hooks/dev-start-hint.js`, `hooks/notify.ps1`, 스킬 `dev-start`·`dev-end`·`dewrite`·`socratic-tutor`·`writing-for-agents`, PowerShell 프로필, WT Fragments 파일, 이 문서와 런북.
+- 올리는 것: `CLAUDE.md`(dewrite 줄만), `settings.json`(`remote`, `model` 키 뺌), `settings.local.json`, `statusline-command.sh`, `hooks/dev-start-hint.js`, `hooks/notify.ps1`, 스킬 `dev-start`·`dev-end`·`dewrite`·`frontend-design`·`socratic-tutor`·`writing-for-agents`, PowerShell 프로필, WT Fragments 파일, 이 문서와 런북.
 - 공개 저장소에 안 올리는 것: `desk/`의 나머지 파일, `projects/*/memory/`, `skills/dewrite/references/samples/`, `skills/to-questionnaire/`, `skills/synced/`(계정이 준다). 비공개 `claude-home`에는 다 들어 있다.
 - `agents/`, `skills/proofread`, `skills/review-paper`는 저장소 루트 것과 같아서 `windows/`에 다시 넣지 않았다.
 
@@ -89,7 +89,7 @@ git 설정:
 | 플러그인 | 마켓플레이스 (GitHub) | 버전 | 하는 일 |
 |---|---|---|---|
 | `superpowers` | `claude-plugins-official` (`anthropics/claude-plugins-official`) | 7.0.0 | 작업 절차 스킬(brainstorming, 계획, TDD, 디버깅, 리뷰). 세션 시작 때 안내를 넣는다 |
-| `frontend-design` | 같음 | 1.1.1 | UI 디자인 지침 |
+| `frontend-design` | 같음 | 1.1.1 | UI 디자인 지침. 2026-12-20 끔. 아래 스킬 표의 로컬 판을 쓴다 |
 | `code-review` | 같음 | 1.0.1 | PR 리뷰 |
 | `pyright-lsp` | 같음 | 1.0.0 | Python LSP |
 | `claude-md-management` | 같음 | 1.0.0 | `CLAUDE.md` 점검·갱신 |
@@ -110,6 +110,7 @@ git 설정:
 |---|---|---|
 | `dev-start`, `dev-end` | 자작 (원본 claude-config, 윈도우·허브 모드로 고침) | 세션 캐치업과 마감. 폴더 메모리의 `devlog.md`, `next_todos.md`를 읽고 쓴다. `dev-end`는 커밋하지 않는다 |
 | `dewrite` | 자작 | 한·영 AI 티 제거. `always-on.md`는 전역 `CLAUDE.md`가 불러와 늘 켜져 있다. `references/`, `scripts/gate.js` |
+| `frontend-design` | 공식 플러그인 1.1.1(Apache-2.0) + `dickwu/apple-design-skill` @`eb3fb3a`(MIT)의 웹·CSS 부분 | UI 디자인 지침, 접근성 수치 기준과 UI 검토, 애플풍 HTML/CSS. 플러그인 업데이트는 안 들어온다. 출처와 뺀 것은 그 폴더 `NOTICE.md` (2026-12-20) |
 | `proofread`, `review-paper` | claude-config | 한국어 학술 문서 교정과 심사. `agents/proofreader.md`, `r-reviewer.md`와 짝 |
 | `socratic-tutor` | `janestreet/agent_skills` 고정 사본 @7c6715c (MIT) | 가르치기와 이해 점검. 한국어 진행, 빠른 점검 절을 덧붙였다 |
 | `writing-for-agents` | `mattpocock/skills` 고정 사본 @4ae2317 | 에이전트가 읽는 문서 쓰기. 이 PC 규칙(크기 상한, desk 한 곳 쓰기) 절을 덧붙였다 |
