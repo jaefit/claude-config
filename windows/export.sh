@@ -12,7 +12,7 @@ mkdir -p "$OUT/claude/hooks" "$OUT/claude/skills" "$OUT/claude/tools" "$OUT/pwsh
 
 cp "$SRC/settings.local.json" "$SRC/statusline-command.sh" "$OUT/claude/"
 cp "$SRC/hooks/dev-start-hint.js" "$SRC/hooks/notify.ps1" "$OUT/claude/hooks/"
-for s in dev-start dev-end dewrite socratic-tutor writing-for-agents; do
+for s in dev-start dev-end dewrite frontend-design socratic-tutor writing-for-agents; do
   cp -R "$SRC/skills/$s" "$OUT/claude/skills/"
 done
 # Session board (ccb) and its band mod. tools/xl goes out only as the cleaned copy in starter/.
